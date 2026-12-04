@@ -1,0 +1,65 @@
+@startuml
+' World-of-Zuul 样例工程类图
+skinparam classAttributeIconSize 0
+
+class Main {
+  +main(args: String[])
+}
+
+class Game {
+  -parser: Parser
+  -currentRoom: Room
+  +Game()
+  -createRooms()
+  +play()
+  -printWelcome()
+  -processCommand(command: Command): boolean
+  -printHelp()
+  -goRoom(command: Command)
+  -quit(command: Command): boolean
+}
+
+class Parser {
+  -commands: CommandWords
+  -reader: Scanner
+  +Parser()
+  +getCommand(): Command
+  +showCommands()
+}
+
+class CommandWords {
+  -{static} validCommands: String[]
+  +CommandWords()
+  +isCommand(aString: String): boolean
+  +showAll()
+}
+
+class Command {
+  -commandWord: String
+  -secondWord: String
+  +Command(firstWord: String, secondWord: String)
+  +getCommandWord(): String
+  +getSecondWord(): String
+  +isUnknown(): boolean
+  +hasSecondWord(): boolean
+}
+
+class Room {
+  -description: String
+  -exits: HashMap<String, Room>
+  +Room(description: String)
+  +setExit(direction: String, neighbor: Room)
+  +getShortDescription(): String
+  +getLongDescription(): String
+  -getExitString(): String
+  +getExit(direction: String): Room
+}
+
+Main ..> Game : 创建
+Game *-- Parser : 组合
+Game --> Room : currentRoom
+Game ..> Command : 使用
+Parser *-- CommandWords : 组合
+Parser ..> Command : 创建
+Room o-- Room : exits
+@enduml

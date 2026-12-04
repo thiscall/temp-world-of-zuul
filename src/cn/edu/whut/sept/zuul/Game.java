@@ -15,7 +15,10 @@ package cn.edu.whut.sept.zuul;
 
 public class Game
 {
+    /** 命令解析器，负责把用户输入转换为命令对象. */
     private Parser parser;
+
+    /** 玩家当前所在的房间. */
     private Room currentRoom;
 
     /**
@@ -42,6 +45,7 @@ public class Game
         office = new Room("in the computing admin office");
 
         // initialise room exits
+        // 建立各房间之间的出口连接
         outside.setExit("east", theater);
         outside.setExit("south", lab);
         outside.setExit("west", pub);
@@ -68,6 +72,7 @@ public class Game
         // Enter the main command loop.  Here we repeatedly read commands and
         // execute them until the game is over.
 
+        // 主命令循环：读取命令并执行，直到收到退出指令
         boolean finished = false;
         while (! finished) {
             Command command = parser.getCommand();
@@ -86,6 +91,7 @@ public class Game
         System.out.println("World of Zuul is a new, incredibly boring adventure game.");
         System.out.println("Type 'help' if you need help.");
         System.out.println();
+        // 输出当前房间的描述与出口
         System.out.println(currentRoom.getLongDescription());
     }
 
@@ -98,11 +104,13 @@ public class Game
     {
         boolean wantToQuit = false;
 
+        // 无法识别的命令直接给出提示
         if(command.isUnknown()) {
             System.out.println("I don't know what you mean...");
             return false;
         }
 
+        // 按命令词分派到相应的处理方法
         String commandWord = command.getCommandWord();
         if (commandWord.equals("help")) {
             printHelp();
@@ -147,6 +155,7 @@ public class Game
         String direction = command.getSecondWord();
 
         // Try to leave current room.
+        // 查找该方向上的出口，存在则移动，否则提示无门
         Room nextRoom = currentRoom.getExit(direction);
 
         if (nextRoom == null) {
@@ -164,6 +173,7 @@ public class Game
      */
     private boolean quit(Command command)
     {
+        // quit命令不接受参数，带参数时视为无效输入
         if(command.hasSecondWord()) {
             System.out.println("Quit what?");
             return false;
