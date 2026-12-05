@@ -17,11 +17,13 @@ public class Parser
     private Scanner reader;
 
     /**
-     * 创建一个解析器，初始化命令词集合与输入读取器.
+     * 创建一个解析器，初始化输入读取器.
+     *
+     * @param commands 合法命令词集合，由游戏创建并注册命令处理器
      */
-    public Parser()
+    public Parser(CommandWords commands)
     {
-        commands = new CommandWords();
+        this.commands = commands;
         reader = new Scanner(System.in);
     }
 

@@ -1,26 +1,29 @@
 package cn.edu.whut.sept.zuul;
 
+import java.util.LinkedHashMap;
+import java.util.Map;
+
 /**
- * 保存游戏支持的所有命令词，并提供命令词的校验与输出功能.
- * <p>新增游戏命令时，只需在命令词数组 validCommands 中登记命令词。</p>
+ * 保存游戏支持的所有命令词及其命令处理器.
+ * <p>新增游戏命令时，只需实现 {@link CommandHandler} 并在此注册命令词。</p>
  *
- * @author  Michael Kölling and David J. Barnes
+ * @author  thiscall
  * @version 1.0
  */
 public class CommandWords
 {
-    /** 游戏支持的全部合法命令词. */
-    private static final String[] validCommands = {
-            "go", "quit", "help"
-    };
+    /** 命令词到命令处理器的映射，保持命令词的注册顺序. */
+    private Map<String, CommandHandler> handlers = new LinkedHashMap<>();
 
     /**
-     * 创建一个命令词集合.
-     * 当前实现无初始化内容。
+     * 注册一个命令词及其命令处理器.
+     *
+     * @param word    命令词
+     * @param handler 命令词对应的命令处理器
      */
-    public CommandWords()
+    public void register(String word, CommandHandler handler)
     {
-        // 目前无需初始化任何数据
+        handlers.put(word, handler);
     }
 
     /**
@@ -31,12 +34,18 @@ public class CommandWords
      */
     public boolean isCommand(String aString)
     {
-        // 顺序遍历命令词表逐一比较
-        for(int i = 0; i < validCommands.length; i++) {
-            if(validCommands[i].equals(aString))
-                return true;
-        }
-        return false;
+        return handlers.containsKey(aString);
+    }
+
+    /**
+     * 获取命令词对应的命令处理器.
+     *
+     * @param word 命令词
+     * @return 对应的命令处理器；命令词不合法时返回null
+     */
+    public CommandHandler getHandler(String word)
+    {
+        return handlers.get(word);
     }
 
     /**
@@ -44,8 +53,8 @@ public class CommandWords
      */
     public void showAll()
     {
-        for(String command: validCommands) {
-            System.out.print(command + "  ");
+        for (String word : handlers.keySet()) {
+            System.out.print(word + "  ");
         }
         System.out.println();
     }
